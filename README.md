@@ -26,7 +26,7 @@
 
 本项目采用纯原生 HTML / CSS / JS 编写，无需 `npm install` 或打包：
 
-1. 下载或克隆本仓库到本地文件夹（例如 `D:\反重力\01-ai陪看`）。
+1. 下载或克隆本仓库到本地文件夹。
 2. 打开 Chrome 或 Edge 扩展管理页：
    - **Chrome**：地址栏输入 `chrome://extensions/`
    - **Edge**：地址栏输入 `edge://extensions/`
