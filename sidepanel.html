@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoMate · GitHub 中文陪看助手</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部品牌与操作栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="RepoMate" class="brand-logo" width="22" height="22" />
+        <span class="brand-name">RepoMate</span>
+        <span class="brand-sub">GitHub 陪看</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-theme" class="icon-btn" type="button" title="切换浅色 / 暗黑主题" aria-label="切换主题">
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+        <button id="btn-sync" class="icon-btn" type="button" title="重新识别当前标签页" aria-label="刷新当前页">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 当前仓库上下文条 -->
+    <div id="context-bar" class="context-bar">
+      <span class="context-dot" id="context-dot"></span>
+      <span class="context-text" id="context-text">正在检测当前标签页...</span>
+      <span class="context-badge" id="context-badge" hidden></span>
+    </div>
+
+    <!-- 主导航 Tab -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" type="button" role="tab" data-tab="overview" aria-selected="true">概览体检</button>
+      <button class="tab" type="button" role="tab" data-tab="chat" aria-selected="false">陪看对话</button>
+      <button class="tab" type="button" role="tab" data-tab="settings" aria-selected="false">设置</button>
+    </nav>
+
+    <!-- 内容主区 -->
+    <main class="main">
+      <!-- Tab 1：概览体检 -->
+      <section id="panel-overview" class="panel active" role="tabpanel">
+        <div id="overview-body" class="panel-scroll"></div>
+      </section>
+
+      <!-- Tab 2：陪看对话 -->
+      <section id="panel-chat" class="panel chat-panel" role="tabpanel" hidden>
+        <div id="chat-file-bar" class="chat-file-bar" hidden>
+          <div class="chat-file-info">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span id="chat-file-name" class="chat-file-name"></span>
+          </div>
+          <label class="mini-check" title="勾选后提问时会自动把该文件源码发给 AI">
+            <input type="checkbox" id="chk-include-file" checked />
+            <span>附带源码</span>
+          </label>
+        </div>
+
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <div class="chat-composer">
+          <div id="chat-quick-chips" class="quick-chips"></div>
+          <div class="composer-row">
+            <textarea
+              id="chat-input"
+              class="chat-input"
+              rows="1"
+              placeholder="用中文问我任何关于这个项目的问题...（Enter 发送）"
+            ></textarea>
+            <button id="btn-send" class="btn primary send-btn" type="button">发送</button>
+            <button id="btn-stop" class="btn danger send-btn" type="button" hidden>停止</button>
+          </div>
+          <div class="composer-foot">
+            <span id="chat-status-hint" class="muted-xs">Shift + Enter 换行</span>
+            <button id="btn-clear-chat" class="link-btn" type="button">清空对话</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3：设置 -->
+      <section id="panel-settings" class="panel" role="tabpanel" hidden>
+        <form id="settings-form" class="panel-scroll settings-form" autocomplete="off">
+          <div class="card">
+            <h2 class="card-title">模型接口设置</h2>
+            <p class="field-hint">API Key 仅保存在你的浏览器本地，不会上传到任何第三方服务器。</p>
+
+            <div class="field">
+              <label class="field-label">快捷预设</label>
+              <div class="preset-group" id="preset-group">
+                <button type="button" class="preset-btn active" data-preset="gemini">Google Gemini</button>
+                <button type="button" class="preset-btn" data-preset="deepseek">DeepSeek</button>
+                <button type="button" class="preset-btn" data-preset="custom">自定义</button>
+              </div>
+              <div id="preset-help" class="field-hint"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inp-apikey">API Key</label>
+              <div class="input-with-btn">
+                <input id="inp-apikey" class="input" type="password" placeholder="AIzaSy..." spellcheck="false" />
+                <button type="button" id="btn-toggle-key" class="btn ghost sm">显示</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inp-model">模型名称</label>
+              <input id="inp-model" class="input" type="text" placeholder="gemini-3.5-flash-lite" spellcheck="false" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inp-endpoint">API 接口地址（OpenAI 兼容）</label>
+              <input id="inp-endpoint" class="input" type="url" placeholder="https://..." spellcheck="false" />
+            </div>
+
+            <div class="settings-test-row">
+              <button type="button" id="btn-test" class="btn secondary">测试连接</button>
+              <span id="test-result" class="test-result"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h2 class="card-title">我的电脑档案</h2>
+              <button type="button" id="btn-reset-pc" class="link-btn">恢复默认</button>
+            </div>
+            <p class="field-hint">每次解读项目时，AI 会对照这里帮你判断“这台电脑能不能跑、缺什么”。</p>
+            <textarea id="inp-pc" class="textarea" rows="4"></textarea>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">偏好与高级选项</h2>
+            <label class="switch-row">
+              <span>
+                <strong>打开新仓库时自动开始解读</strong>
+                <small class="field-hint block">默认关闭以节省 API 额度；已缓存的仓库会自动秒开。</small>
+              </span>
+              <input type="checkbox" id="chk-auto" />
+            </label>
+
+            <div class="field mt-12">
+              <label class="field-label" for="inp-ghtoken">GitHub Token（可选）</label>
+              <input id="inp-ghtoken" class="input" type="password" placeholder="ghp_...（不填也能看所有公开仓库）" spellcheck="false" />
+              <p class="field-hint">不填时 GitHub 限制每小时 60 次请求；填入后提升至 5,000 次/小时，并支持查看私有仓库。</p>
+            </div>
+
+            <div class="cache-row">
+              <span id="cache-info" class="field-hint">本地已缓存 0 个仓库</span>
+              <button type="button" id="btn-clear-cache" class="btn ghost sm">清空缓存</button>
+            </div>
+          </div>
+
+          <div class="settings-save-bar">
+            <button type="submit" class="btn primary full">保存设置</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- 轻量提示条 -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
